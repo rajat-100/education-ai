@@ -40,7 +40,7 @@ export default function DoubtSolver() {
     <div className="max-w-5xl mx-auto px-6 py-12" data-testid="doubt-solver-page">
       <div className="flex items-end justify-between flex-wrap gap-4 mb-8">
         <div>
-          <div className="text-xs tracking-[0.22em] uppercase text-[#c84c2c] mb-2">Powered by Gemini · 24/7</div>
+          <div className="text-xs tracking-[0.22em] uppercase text-[#c84c2c] mb-2">Powered by Groq · 24/7</div>
           <h1 className="font-serif-display text-4xl sm:text-5xl font-semibold leading-tight">Ask the AI tutor.</h1>
         </div>
         <select

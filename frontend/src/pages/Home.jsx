@@ -30,7 +30,7 @@ export default function Home() {
           <div className="lg:col-span-8 anim-fade-up">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a1c1a]/5 border border-[#1a1c1a]/10 text-xs tracking-wide mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#c84c2c] animate-pulse"></span>
-              Adaptive learning · powered by Gemini
+              Adaptive learning powered by AI tutors
             </div>
             <h1 className="font-serif-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] tracking-tight">
               Learn anything,<br />
@@ -38,8 +38,8 @@ export default function Home() {
               at <em className="not-italic underline decoration-[3px] underline-offset-[6px] decoration-[#c84c2c]">your</em> pace.
             </h1>
             <p className="mt-7 text-lg text-[#1a1c1a]/70 max-w-2xl leading-relaxed">
-              Edu-AI Core is a single space where 6 curated YouTube playlists become structured courses,
-              every lesson auto-generates a Bloom-level quiz, and a Gemini tutor answers every doubt — in your language.
+              Edu-AI Core is a single space where curated YouTube playlists become structured courses,
+              every lesson auto-generates a Bloom-level quiz, and a Groq-powered tutor answers every doubt, in your language.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -47,7 +47,7 @@ export default function Home() {
                 data-testid="hero-courses-btn"
                 className="px-7 py-3.5 rounded-full bg-[#1a1c1a] text-[#f5efe4] hover:bg-[#c84c2c] transition-colors text-sm font-medium"
               >
-                Browse 6 free courses <i className="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                Browse free courses <i className="fa-solid fa-arrow-right ml-2 text-xs"></i>
               </Link>
               <Link
                 to="/doubt-solver"
@@ -108,8 +108,7 @@ export default function Home() {
               A loop that gets smarter every lesson.
             </h2>
             <p className="text-[#1a1c1a]/70 leading-relaxed">
-              Watch a lesson → take a Bloom-level quiz → AI promotes or demotes you on the taxonomy → next quiz adapts.
-              You move only as fast as you actually understand.
+            From the moment you pick a course, Edu-AI starts learning about you. It watches which videos you struggle with, which quiz questions you get wrong, and which doubts you ask the AI tutor. Then it uses all that data to adapt your learning path in real-time — making sure you're always challenged, but never overwhelmed.
             </p>
           </div>
           <ol className="space-y-5">

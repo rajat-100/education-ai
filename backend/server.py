@@ -11,18 +11,17 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
-from google import genai
-from google.genai import types
 from seed_data import COURSES, JOBS, SESSIONS, MENTORS
+from groq import AsyncGroq
+import certifi
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
+client = AsyncIOMotorClient(mongo_url, tlsCAFile=certifi.where())
 db = client[os.environ['DB_NAME']]
 
-GEMINI_MODEL = "gemini-2.5-flash"
 
 app = FastAPI(title="Edu-AI Core")
 api_router = APIRouter(prefix="/api")
@@ -69,20 +68,36 @@ class Note(BaseModel):
 
 
 # ---------- Helpers ----------
-async def gemini_chat(system_message: str, user_text: str, session_id: str = None) -> str:
-    api_key = os.environ.get("GEMINI_API_KEY", "")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+async def groq_chat(system_message: str, user_text: str, session_id: str = None) -> str:
+    api_key = os.environ.get("GROQ_API_KEY", "")
     if not api_key:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY not configured")
-    client = genai.Client(api_key=api_key)
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY not configured")
+
+    groq_client = AsyncGroq(api_key=api_key)
+
     try:
-        response = client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=user_text,
-            config=types.GenerateContentConfig(system_instruction=system_message)
+        response = await groq_client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": system_message},
+                {"role": "user", "content": user_text}
+            ],
+            temperature=0.7,
         )
-        return response.text
+
+        if not response.choices:
+            raise ValueError("Groq returned no choices")
+
+        content = response.choices[0].message.content
+        if not content:
+            raise ValueError("Groq returned an empty response")
+
+        return content
+
     except Exception as e:
-        logging.exception("Gemini error")
+        logging.exception("Groq error")
         raise HTTPException(status_code=502, detail=f"AI service error: {str(e)}")
 # ---------- Routes ----------
 @api_router.get("/")
@@ -105,7 +120,7 @@ async def get_course(course_id: str, language: Optional[str] = "English"):
     result = {**course}
     if language and language.lower() != "english":
         try:
-            translated_desc = await gemini_chat(
+            translated_desc = await groq_chat(
                 f"You are a professional translator. Translate to {language}. Return only the translation, no explanation.",
                 course["description"],
                 session_id=f"trans-{course_id}",
@@ -159,7 +174,7 @@ async def ask_doubt(req: DoubtRequest):
     user_text = req.question
     if req.context:
         user_text = f"Context: {req.context}\n\nQuestion: {req.question}"
-    answer = await gemini_chat(system, user_text)
+    answer = await groq_chat(system, user_text)
     await db.doubts.insert_one({
         "id": str(uuid.uuid4()),
         "question": req.question,
@@ -173,7 +188,7 @@ async def ask_doubt(req: DoubtRequest):
 @api_router.post("/translate")
 async def translate(req: TranslateRequest):
     system = f"You are a professional translator. Translate the user text to {req.target_language}. Return ONLY the translation. Preserve formatting."
-    translated = await gemini_chat(system, req.text)
+    translated = await groq_chat(system, req.text)
     return {"translated": translated.strip(), "target_language": req.target_language}
 
 
@@ -199,7 +214,7 @@ async def generate_assignment(req: AssignmentRequest):
         f"Bloom level: {req.bloom_level} — {level_desc}\n"
         f"Generate 4 multiple-choice questions targeting this level."
     )
-    raw = await gemini_chat(system, user_prompt, session_id=f"asg-{req.course_id}-{req.lesson_id}")
+    raw = await groq_chat(system, user_prompt, session_id=f"asg-{req.course_id}-{req.lesson_id}")
     cleaned = raw.strip()
     cleaned = re.sub(r"^```json\s*|\s*```$", "", cleaned, flags=re.MULTILINE).strip()
     cleaned = re.sub(r"^```\s*|\s*```$", "", cleaned, flags=re.MULTILINE).strip()

@@ -228,7 +228,7 @@ export default function CourseDetail() {
               </div>
             </div>
 
-            {busyAsg && !assignment && <div className="text-sm text-[#f5efe4]/60">Generating questions with Gemini…</div>}
+            {busyAsg && !assignment && <div className="text-sm text-[#f5efe4]/60">Generating questions with Groq...</div>}
 
             {assignment && !result && (
               <div className="space-y-5">
